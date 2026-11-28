@@ -10,6 +10,9 @@ App web para registrar, explorar y ubicar por voz los objetos de cualquier colec
 2. Para instalarla: menú ⋮ › **Agregar a la pantalla principal** (o **Instalar app**). Ya instalada, abre sin internet.
 3. La primera vez que toque 🎙, Chrome pide permiso para el micrófono: elija **Permitir**. El reconocimiento de voz del navegador necesita internet.
 
+## Manejar la app con la voz
+En la bienvenida (**🎤 Manejar la app con la voz**) o en **Más › Ajustes y plan › Accesibilidad** se enciende el control de toda la app por voz: «abre ubicar», «toca el micrófono» (y al terminar de dictar, «terminar dictado»), «toca identificar», «toca escuchar», «escribe Martillo en nombre», «elige … en …», «baja la pantalla», «regresa», «ayuda». Sirve para no tocar la pantalla o para teléfonos con la pantalla dañada: se elige **dónde va el micrófono** («pon el micrófono arriba a la izquierda») y si es **grande**. Lo que borra pide «sí, confirmar». Es gratis en las dos versiones y se recuerda en el teléfono (no viaja en el respaldo). Usa el motor Voz Accesible 2.1; la prueba automática está en `herramientas/prueba_voz.py`.
+
 ## Respaldos de ejemplo
 Diez colecciones completas para probar «Restaurar un respaldo» (Ajustes › Respaldo, o en la bienvenida). Cada una trae de 12 a 14 objetos con folio, 4 imágenes de muestra y 2 búsquedas en el historial. Restaurar reemplaza lo que haya en la app: descargue antes su propio respaldo si quiere conservarlo.
 
@@ -30,6 +33,7 @@ En el celular: toque el enlace y elija «Descargar» (si Chrome muestra el texto
 - `index.html`: la app (versión sin datos).
 - `ejemplo.html`: la misma app con un botón para cargar ejemplos y simular la compra.
 - `ejemplos/`: los diez respaldos de ejemplo.
+- `herramientas/prueba_voz.py`: prueba automática del control por voz (Playwright + Chrome).
 - `sw.js`, `manifest.webmanifest`, `icono-192.png`, `icono-512.png`: lo que permite instalarla y abrirla sin internet.
 
 Los datos se guardan solo en el teléfono de cada persona; la app no los envía a ningún servidor.
