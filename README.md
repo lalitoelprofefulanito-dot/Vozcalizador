@@ -7,7 +7,7 @@ App web para registrar, explorar y ubicar por voz los objetos de cualquier colec
 
 ## Cómo usarla en el celular
 1. Abra la dirección de la app en **Google Chrome**.
-2. Para instalarla: menú ⋮ › **Agregar a la pantalla principal** (o **Instalar app**). Ya instalada, abre sin internet.
+2. Para instalarla: la app lo ofrece arriba (**Instalar**, con «Ahora no») y siempre en **Más › Instalar en este aparato**; en iPhone o iPad ese botón explica «Compartir → Agregar a pantalla de inicio». Ya instalada, abre sin internet. La versión de prueba (`ejemplo.html`) también se instala, como app aparte con su ícono «PRUEBA» y sus propios datos.
 3. La primera vez que toque 🎙, Chrome pide permiso para el micrófono: elija **Permitir**. El reconocimiento de voz del navegador necesita internet.
 
 ## Manejar la app con la voz
@@ -34,6 +34,7 @@ En el celular: toque el enlace y elija «Descargar» (si Chrome muestra el texto
 - `ejemplo.html`: la misma app con un botón para cargar ejemplos y simular la compra.
 - `ejemplos/`: los diez respaldos de ejemplo.
 - `herramientas/prueba_voz.py`: prueba automática del control por voz (Playwright + Chrome).
+- `herramientas/prueba_instalar.py`: prueba de instalación de las dos versiones; `herramientas/icono_prueba.py` genera `icono-prueba-*.png`; `manifest-ejemplo.webmanifest` es el manifiesto de la versión de prueba.
 - `sw.js`, `manifest.webmanifest`, `icono-192.png`, `icono-512.png`: lo que permite instalarla y abrirla sin internet.
 
 Los datos se guardan solo en el teléfono de cada persona; la app no los envía a ningún servidor.

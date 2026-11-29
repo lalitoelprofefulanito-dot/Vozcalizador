@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest-ejemplo.webmanifest">
+<link rel="apple-touch-icon" href="icono-prueba-192.png">
 <title>Vozcalizador: acomoda y encuentra por voz</title>
 <meta name="description" content="Registre, explore y ubique por voz los objetos de cualquier colección.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,6 +122,11 @@ textarea{min-height:110px;resize:vertical}
 html.va-franja .app{height:calc(100% - var(--va-arriba,0px) - var(--va-abajo,0px));margin-top:var(--va-arriba,0px)}
 .dialogo{padding-top:var(--va-arriba,0px);padding-bottom:var(--va-abajo,0px)}
 #va-mic:not(.on):not(.va-arr){bottom:76px}
+.inst-sitio{padding:10px 16px 0}.inst-sitio:empty{display:none}
+.inst-oferta{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px}
+.inst-oferta p{margin:0;flex:1 1 100%;font-size:.9rem;line-height:1.3}
+.inst-oferta .boton{flex:0 0 auto;padding:7px 12px;font-size:.9rem}
+.inst-pasos{margin:6px 0 4px;padding-left:22px}.inst-pasos li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -129,6 +136,7 @@ html.va-franja .app{height:calc(100% - var(--va-arriba,0px) - var(--va-abajo,0px
     <h1 id="titulo">Vozcalizador</h1>
     <span class="chip" id="chipPlan">Gratis</span>
   </header>
+  <div class="inst-sitio" id="instSitio"></div>
   <main class="cuerpo" id="cuerpo"></main>
   <nav class="pestanas" id="pestanas" role="tablist" aria-label="Secciones">
     <button role="tab" data-p="lista" aria-selected="true"><span>▦</span>Colección</button>
@@ -2470,8 +2478,9 @@ function vMas(){
     ['dictar','✎','Dictar un documento','Word o Excel por voz'+(libre()?'':' · 1 de cada uno de prueba')],
     ['ajustes','⚙','Ajustes y plan','Tema y colores, formato de voz, versión completa, respaldo']
   ];
+  if(puedeInstalar()) opciones.push(['instalar','📲','Instalar en este aparato','Queda en la pantalla de inicio y abre sin internet']);
   $('cuerpo').innerHTML=opciones.map(function(o){return '<button class="plantilla" data-p="'+o[0]+'"><span class="ico">'+o[1]+'</span><span><b>'+esc(o[2])+'</b><small>'+esc(o[3])+'</small></span><span>›</span></button>';}).join('');
-  $('cuerpo').querySelectorAll('button').forEach(function(b){b.onclick=function(){ir(b.getAttribute('data-p'));};});
+  $('cuerpo').querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-p')==='instalar') return instalarApp(); ir(b.getAttribute('data-p'));};});
 }
 function vColecciones(){
   var h='<div class="grupo">Mis colecciones</div>'+E.colecciones.map(function(c){return '<button class="plantilla" data-id="'+c.id+'"><span class="ico">'+((PLANTILLAS.filter(function(p){return p.id===c.plantilla;})[0]||{}).ico||'◻')+'</span><span><b>'+esc(c.nombre)+'</b><small>'+c.objetos.length+' objetos · '+esc(c.niveles.concat(c.clasif||[]).join(' → ')||'sin catalogación')+'</small></span><span>'+(c.id===E.actual?'✓':'›')+'</span></button>';}).join('');
@@ -2904,9 +2913,45 @@ encenderMic=function(op){
 detenerMic=function(m){detenerMicBase(m); if(vozAccPausada&&!dictador.quiere){vozAccPausada=false; setTimeout(function(){VozAccesible.reanudar();},300);}};
 if(prefAcc().voz) iniciarVozAcc();
 
+/* ---------------- Instalar en el aparato ----------------
+   La app se instala en celulares y computadoras (manifiesto, íconos y sw.js para abrir sin internet).
+   Chrome, Edge y Samsung Internet avisan que se puede: se ofrece arriba de la app, dentro de la página (no flota), con
+   «Instalar» y «Ahora no», y siempre en Más → «Instalar en este aparato». iPhone/iPad (Safari) y Firefox no tienen ese
+   aviso: el mismo botón muestra los pasos. Abierta ya como app instalada, no ofrece nada. */
+var avisoInstalar=null, NOMBRE_APP=(CLAVE==='vozcalizador-ejemplo'?'Vozcalizador (prueba)':'Vozcalizador'), LLAVE_INST_NO=CLAVE+'-inst-no';
+function enAppInstalada(){return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;}
+function esIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function puedeInstalar(){return !enAppInstalada()&&(!!avisoInstalar||!('onbeforeinstallprompt' in window));}
+function pasosInstalar(){
+  var ua=navigator.userAgent, ff=/firefox|fxios/i.test(ua), and=/android/i.test(ua);
+  if(esIOS()) return '<ol class="inst-pasos"><li>Abra esta página en <b>Safari</b>'+(/crios|fxios|edgios/i.test(ua)?' (o use el botón Compartir de este navegador)':'')+'.</li><li>Toque el botón <b>Compartir</b>: el cuadro con una flecha hacia arriba (abajo en el iPhone, arriba a la derecha en el iPad).</li><li>Deslice hacia abajo y toque <b>«Agregar a pantalla de inicio»</b>.</li><li>Toque <b>«Agregar»</b>. El ícono de '+esc(NOMBRE_APP)+' aparece en su pantalla de inicio.</li></ol>';
+  if(/safari/i.test(ua)&&!/chrome|chromium|edg/i.test(ua)) return '<ol class="inst-pasos"><li>En la barra de menús de Safari, abra <b>Archivo</b>.</li><li>Elija <b>«Agregar al Dock»</b> y confirme con <b>«Agregar»</b>.</li></ol>';
+  if(ff&&and) return '<ol class="inst-pasos"><li>Toque el menú <b>⋮</b> de Firefox.</li><li>Toque <b>«Instalar»</b> (o «Agregar a la pantalla de inicio») y confirme.</li></ol>';
+  if(ff) return '<p>Firefox para computadora no instala aplicaciones web. Abra esta misma dirección en <b>Chrome</b> o <b>Edge</b> y toque «Instalar»:</p><p><code>'+esc(location.href.split('#')[0])+'</code></p>';
+  return '<p>Si ya la instaló, búsquela entre sus aplicaciones. Si no, en Chrome o Edge abra el menú <b>⋮</b> y elija <b>«Instalar '+esc(NOMBRE_APP)+'»</b> (en celular: «Agregar a pantalla principal»).</p>';
+}
+function instalarApp(){
+  if(avisoInstalar){var p=avisoInstalar; p.prompt(); p.userChoice.then(function(r){if(r.outcome==='accepted') avisoInstalar=null; pintarInstalar();}); return;}
+  $('capa').innerHTML='<div class="dialogo" role="dialog" aria-modal="true"><div class="hoja"><h2>Instalar '+esc(NOMBRE_APP)+'</h2><p>Así queda en su pantalla de inicio y abre sin internet:</p>'+pasosInstalar()+'<div class="fila"><button class="boton" id="instOk">Entendido</button></div></div></div>';
+  $('instOk').onclick=function(){$('capa').innerHTML='';};
+}
+function pintarInstalar(){
+  var d=$('instSitio'), no=false; try{no=!!localStorage.getItem(LLAVE_INST_NO);}catch(e){}
+  if(d){
+    d.innerHTML=puedeInstalar()&&!no?'<div class="tarjeta inst-oferta"><p>📲 <b>Instale '+esc(NOMBRE_APP)+'</b>: abre desde la pantalla de inicio y sin internet.</p><button class="boton" id="instSi">Instalar</button><button class="boton sec" id="instNo">Ahora no</button></div>':'';
+    if($('instSi')){$('instSi').onclick=instalarApp; $('instNo').onclick=function(){try{localStorage.setItem(LLAVE_INST_NO,'1');}catch(e){} pintarInstalar(); aviso('Puede instalarla cuando quiera en Más → «Instalar en este aparato».');};}
+  }
+  if(pantalla==='mas') vMas();
+}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault(); avisoInstalar=e; pintarInstalar();});
+addEventListener('appinstalled',function(){avisoInstalar=null; pintarInstalar(); aviso(NOMBRE_APP+' quedó instalada en este aparato.','ok');});
+pintarInstalar();
+
 /* ---------------- Arranque ---------------- */
 document.querySelectorAll('#pestanas button').forEach(function(b){b.onclick=function(){ir(b.getAttribute('data-p'));};});
 iniciarDatos().then(function(){plan(); ir('lista');});
+// Sin internet: el trabajador de servicio guarda la app en el teléfono. Solo funciona cuando la app se sirve por http(s), no al abrir el archivo suelto.
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 // Vozcalizador: guarda la app en el teléfono para que abra sin internet.
-const CACHE = 'vozcalizador-ef9fdca660';
-const APP = ['./', 'index.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
+const CACHE = 'vozcalizador-5581f49493';
+const APP = ['./', 'index.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'ejemplo.html', 'manifest-ejemplo.webmanifest', 'icono-prueba-192.png', 'icono-prueba-512.png'];
 const FUENTES = 'vozcalizador-fuentes';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -17,5 +17,5 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   // La app: primero la red (para recibir la versión nueva) y, sin internet, la guardada.
   e.respondWith(fetch(e.request).then(n => { if (n.ok) { const copia = n.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); } return n; })
-    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match(/ejemplo/.test(url.pathname) ? 'ejemplo.html' : 'index.html'))));
 });
