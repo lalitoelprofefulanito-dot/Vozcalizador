@@ -45,7 +45,7 @@ async def main():
                 await pg.click('#accVoz'); await pg.wait_for_timeout(400)
                 chk(f'{pagina}: Ajustes › Accesibilidad enciende el control por voz', await pg.locator('#va-mic.on').count() == 1 and await pg.inner_text('#accVoz') == 'Encendido')
                 mic = await pg.locator('#va-mic').bounding_box(); tabs = await pg.locator('#pestanas').bounding_box()
-                chk(f'{pagina}: el micrófono no tapa las pestañas de abajo', mic['y'] + mic['height'] <= tabs['y'] + 1, f'{mic} {tabs}')
+                chk(f'{pagina}: el micrófono no tapa las pestañas de abajo', mic['y'] + mic['height'] <= tabs['y'] + 1 or mic['y'] >= tabs['y'] + tabs['height'] - 1, f'{mic} {tabs}')
                 if pagina == 'index.html':
                     await di('pon el micrófono arriba a la izquierda'); cls = await pg.locator('#va-mic').get_attribute('class')
                     chk(f'{pagina}: el lugar del micrófono se cambia por voz', 'va-arr' in cls and 'va-izq' in cls, cls)
