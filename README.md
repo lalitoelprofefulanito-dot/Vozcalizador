@@ -13,6 +13,9 @@ App web para registrar, explorar y ubicar por voz los objetos de cualquier colec
 ## Manejar la app con la voz
 En la bienvenida (**🎤 Manejar la app con la voz**) o en **Más › Ajustes y plan › Accesibilidad** se enciende el control de toda la app por voz: «abre ubicar», «toca el micrófono» (y al terminar de dictar, «terminar dictado»), «toca identificar», «toca escuchar», «escribe Martillo en nombre», «elige … en …», «baja la pantalla», «regresa», «ayuda». Sirve para no tocar la pantalla o para teléfonos con la pantalla dañada: se elige **dónde va el micrófono** («pon el micrófono arriba a la izquierda») y si es **grande**. Lo que borra pide «sí, confirmar». Es gratis en las dos versiones y se recuerda en el teléfono (no viaja en el respaldo). Con el micrófono encendido, la barra «Te escucho» es una franja abajo (o arriba) con el micrófono dentro, y la app se acorta lo que mide: las pestañas y los diálogos quedan a la vista. Usa el motor Voz Accesible 2.2; las pruebas automáticas están en `herramientas/prueba_voz.py` y `herramientas/auditoria_visual.py`.
 
+## Texto en pantalla
+Los párrafos de las pantallas se justifican con división de palabras en español, los títulos y su párrafo de entrada se centran y los botones grandes ocupan todo el ancho; en computadora la columna de la app se amplía de 480 a 760 px para no dejar los costados vacíos. Solo cambia la presentación: ningún texto se modificó y la impresión queda igual.
+
 ## Respaldos de ejemplo
 Diez colecciones completas para probar «Restaurar un respaldo» (Ajustes › Respaldo, o en la bienvenida). Cada una trae de 12 a 14 objetos con folio, 4 imágenes de muestra y 2 búsquedas en el historial. Restaurar reemplaza lo que haya en la app: descargue antes su propio respaldo si quiere conservarlo.
 
