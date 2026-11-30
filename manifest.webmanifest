@@ -3,7 +3,7 @@
   "name": "Vozcalizador",
   "short_name": "Vozcalizador",
   "lang": "es-MX",
-  "description": "Registre, explore y ubique por voz los objetos de cualquier colección.",
+  "description": "Registre, explore y ubique por voz los objetos de cualquier colección: la casa, un negocio, una oficina o un plantel. Gratis, con versión completa de pago único.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

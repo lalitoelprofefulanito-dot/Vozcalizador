@@ -2,6 +2,13 @@
 
 App web para registrar, explorar y ubicar por voz los objetos de cualquier colección: ropa, despensa, herramientas, archivos, materiales.
 
+**Para quién:** personas adultas que organizan la casa, un negocio, una oficina o un plantel. No pide nombre ni correo; todo se guarda en el aparato.
+
+## Gratis y versión completa (30/11/2026)
+Vozcalizador es gratis y tiene una **versión completa de pago único: 79 pesos, sin suscripción** (producto de Google Play `vozcalizador_completa`). Se eligió pago único porque es una herramienta: no depende de contenido nuevo cada mes. La tabla completa de lo que abre está en **Más › Ajustes y plan**. Exportar a Excel, el respaldo, borrar y el control por voz siempre son gratis: los datos nunca se bloquean.
+
+Hoy la compra es una **vista previa**: «Simular compra» abre la versión completa en el aparato sin cobrar. El cobro real se conecta con la facturación de Google Play cuando la app esté en la tienda; la compra quedará ligada a la cuenta de Google y se recuperará al cambiar de teléfono.
+
 - **App:** https://lalitoelprofefulanito-dot.github.io/Vozcalizador/
 - **Versión con ejemplos** (para probar todas las funciones): https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplo.html
 

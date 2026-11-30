@@ -135,6 +135,11 @@ html.va-franja .app{height:calc(100% - var(--va-arriba,0px) - var(--va-abajo,0px
  .cuerpo>.boton{align-self:stretch}
 }
 @media screen and (min-width:900px){.app{max-width:760px}}
+.compara{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:1rem}
+.compara caption{text-align:left;font-weight:800;margin-bottom:6px}
+.compara th,.compara td{border:1px solid var(--borde,#94a3b8);padding:7px 8px;text-align:center;vertical-align:middle}
+.compara th[scope=row]{text-align:left;font-weight:600}
+.compara thead th{background:#0f5f58;color:#fff}
 </style>
 </head>
 <body>
@@ -1471,6 +1476,24 @@ html.va-franja .app{height:calc(100% - var(--va-arriba,0px) - var(--va-abajo,0px
 'use strict';
 /* ---------------- Datos y reglas ---------------- */
 var PRECIO = '79 pesos';
+var PRODUCTO_PLAY = 'vozcalizador_completa';   // Google Play: producto integrado de PAGO ÚNICO (no es suscripción)
+var COMPARA = [   // [lo que se puede hacer, gratis, versión completa]
+  ['Registrar, explorar y ubicar por voz','✓','✓'],
+  ['Manejar toda la app con la voz','✓','✓'],
+  ['Exportar a Excel, respaldo y borrar','✓','✓'],
+  ['Colecciones','1','Ilimitadas'],
+  ['Campos por colección','2','Todos y los propios'],
+  ['Catalogaciones «¿Dónde va?» / «¿Qué es?»','2 / 1','Más y las propias'],
+  ['Fotos por objeto','1','Varias'],
+  ['Dictar varios objetos seguidos','—','✓'],
+  ['Todos los formatos de voz','Algunos','✓'],
+  ['Exportar a Word con fotos','—','✓'],
+  ['Ordenar y filtros combinados','Básico','✓'],
+  ['Historial de búsquedas','2 últimas','Completo'],
+  ['Dictar documentos de Word y Excel','1 de prueba de cada uno','Sin límite'],
+  ['Todos los tonos de color','—','✓']
+];
+function tablaPlanes(){return '<table class="compara"><caption>Gratis o versión completa</caption><thead><tr><th scope="col">Lo que puede hacer</th><th scope="col">Gratis</th><th scope="col">Completa</th></tr></thead><tbody>'+COMPARA.map(function(r){return '<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td><td><b>'+r[2]+'</b></td></tr>';}).join('')+'</tbody></table>';}
 var LIMITES = {colecciones:1, campos:2, donde:2, que:1, fotos:1, documentosPrueba:1, historial:2};  // documentosPrueba: por tipo (1 de Word y 1 de Excel)
 /* Qué se quiere organizar: la lista que se despliega en «Nombre de la colección».
    Sale del texto «Situaciones cotidianas…» del usuario (sección 2), en su mismo orden de ámbitos; los números entre corchetes son sus situaciones.
@@ -1950,7 +1973,7 @@ function miniatura(o,i){return '<div class="mini" style="background:'+color(i)+'
 /* ---------------- Ventana de pago ---------------- */
 function ofrecerPago(que){
   var u=usoDe(); u.candados[que]=(u.candados[que]||0)+1; guardar();   // para el informe de uso: qué funciones de pago se buscan
-  $('capa').innerHTML='<div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="tPago"><div class="hoja"><h2 id="tPago">Versión completa</h2><p>'+esc(que)+' está en la versión completa.</p><div class="precio">'+PRECIO+'</div><p class="aviso">Un solo pago, para siempre. Desbloquea todas las opciones: colecciones ilimitadas; más catalogaciones y las propias; todos los campos; todos los formatos de voz; dictar varios objetos seguidos; varias fotos por objeto; exportar a Word con fotos; ordenar por más recientes o por categoría; filtros combinados en la lista y al explorar; el historial completo de búsquedas; dictar documentos sin límite; y todos los tonos de color. Sus datos nunca se bloquean: exportar a Excel, el respaldo y borrar siempre son gratis.</p><p class="aviso pago">Esta es una vista previa: el cobro con Google Play todavía no está conectado. El botón de abajo solo simula la compra.</p><div class="fila"><button class="boton sec" id="pCerrar">Ahora no</button><button class="boton" id="pSimular" style="background:var(--pago);color:#1b1200">Simular compra</button></div></div></div>';
+  $('capa').innerHTML='<div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="tPago"><div class="hoja"><h2 id="tPago">Versión completa</h2><p>'+esc(que)+' está en la versión completa.</p><div class="precio">'+PRECIO+'</div><p class="aviso">Un solo pago, para siempre. Desbloquea todas las opciones: colecciones ilimitadas; más catalogaciones y las propias; todos los campos; todos los formatos de voz; dictar varios objetos seguidos; varias fotos por objeto; exportar a Word con fotos; ordenar por más recientes o por categoría; filtros combinados en la lista y al explorar; el historial completo de búsquedas; dictar documentos sin límite; y todos los tonos de color. Sus datos nunca se bloquean: exportar a Excel, el respaldo y borrar siempre son gratis.</p><p class="aviso pago">Vista previa: el cobro con Google Play todavía no está conectado. «Simular compra» abre la versión completa solo en este aparato, sin cobrar nada. Cuando esté en Google Play será un pago único, sin suscripción.</p><div class="fila"><button class="boton sec" id="pCerrar">Ahora no</button><button class="boton" id="pSimular" style="background:var(--pago);color:#1b1200">Simular compra</button></div></div></div>';
   $('pCerrar').onclick=function(){$('capa').innerHTML='';};
   $('pSimular').onclick=function(){E.pago=true;guardar();$('capa').innerHTML='';plan();ir(pantalla);};
 }
@@ -2692,7 +2715,7 @@ function vNueva(){
   /* Crear una colección: nombre, plantilla opcional y, ahí mismo, las dos listas de catalogación («¿Dónde va?» y «¿Qué es?»).
      Una opción de la lista solo preselecciona; en la versión gratis se aplican las que caben (2 y 1) y las demás se muestran con candado.
      El orden en que se tocan es el orden en que habla la voz. */
-  var h=E.colecciones.length?'<h2 style="font-size:1.1rem">Nueva colección</h2>':'<h2 style="font-size:1.1rem">Le damos la bienvenida a Vozcalizador</h2><p style="margin:-4px 0 8px;font-weight:700;color:var(--acento)">Acomoda y encuentra por voz</p><p class="aviso bien">Póngale nombre a su colección y elija qué dirá la voz de cada objeto: dónde va y qué es. Al tocar el nombre verá una lista de cosas que organizar; al elegir una, la app marca esas opciones por usted.</p>';
+  var h=E.colecciones.length?'<h2 style="font-size:1.1rem">Nueva colección</h2>':'<h2 style="font-size:1.1rem">Le damos la bienvenida a Vozcalizador</h2><p style="margin:-4px 0 8px;font-weight:700;color:var(--acento)">Acomoda y encuentra por voz</p><p class="aviso bien">Póngale nombre a su colección y elija qué dirá la voz de cada objeto: dónde va y qué es. Al tocar el nombre verá una lista de cosas que organizar; al elegir una, la app marca esas opciones por usted.</p><p class="aviso">Para personas adultas que organizan la casa, un negocio, una oficina o un plantel. No pide su nombre ni su correo: lo que registra se guarda en este aparato.</p>';
   if(!E.colecciones.length) h+='<button class="boton sec" id="accVozIni" aria-pressed="'+prefAcc().voz+'">'+(prefAcc().voz?'🎤 Control por voz: encendido':'🎤 Manejar la app con la voz')+'</button><button class="boton sec" id="accOrdenesIni">📋 Ver todas las órdenes de voz</button><p class="aviso">Para no tocar la pantalla, o si una parte no responde: diga «baja la pantalla», «regresa» o «qué puedo decir», y «pon el micrófono arriba» para moverlo.</p>';
   h+='<div class="campo"><label for="nomCol">Nombre de la colección</label><input id="nomCol" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugerencias"><div class="desplegable oculto" id="sugerencias" role="listbox"></div></div><p class="aviso" id="elegida"></p>';
   h+='<div class="grupo">¿Dónde va? · la voz lo dice primero</div><div id="opDonde" style="display:flex;flex-direction:column;gap:6px"></div>';
@@ -2750,7 +2773,7 @@ function vNueva(){
 }
 function vAjustes(){
   var c=col();
-  var h='<div class="tarjeta"><div class="interruptor"><span><b>Versión completa</b><br><small style="color:var(--suave)">'+PRECIO+', un solo pago</small></span>'+(E.pago?'<span class="chip pago">Activa (simulada)</span>':'<button class="boton" id="comprar" style="background:var(--pago);color:#1b1200">Ver</button>')+'</div>'+(E.pago?'<button class="boton sec" id="volverGratis">Volver a la versión gratis (solo para probar)</button>':'')+'</div>';
+  var h='<div class="tarjeta"><div class="interruptor"><span><b>Versión completa</b><br><small style="color:var(--suave)">'+PRECIO+', un solo pago</small></span>'+(E.pago?'<span class="chip pago">Activa (simulada)</span>':'<button class="boton" id="comprar" style="background:var(--pago);color:#1b1200">Ver</button>')+'</div>'+(E.pago?'<button class="boton sec" id="volverGratis">Volver a la versión gratis (solo para probar)</button>':'')+tablaPlanes()+'<p class="aviso">'+PRECIO+' en un solo pago, sin suscripción. En Google Play la compra queda ligada a su cuenta de Google: si cambia de teléfono o reinstala, se recupera sola. Sus datos nunca se bloquean.</p></div>';
   h+='<div class="grupo">Cargar ejemplos de…</div><p class="aviso">Solo existe en esta versión de prueba. Cada botón agrega datos de muestra; no borra lo que ya tiene, salvo «Borrar todo y empezar de cero».</p><div id="cargaEjemplos" style="display:flex;flex-direction:column;gap:8px"></div>';
   h+='<div class="grupo">Accesibilidad</div><div class="tarjeta"><div class="interruptor"><span><b>Manejar la app con la voz</b><br><small style="color:var(--suave)">Toda la app por voz: «abre ubicar», «toca identificar», «escribe en nombre»…</small></span><button class="boton'+(prefAcc().voz?'':' sec')+'" id="accVoz" aria-pressed="'+prefAcc().voz+'">'+(prefAcc().voz?'Encendido':'Encender')+'</button></div><button class="boton sec" id="accOrdenes" style="margin-top:8px">📋 Ver todas las órdenes de voz</button>'
     +'<div class="campo"><label for="accPos">Lugar del micrófono (elija una parte de la pantalla que sí responda)</label><select class="entrada" id="accPos">'+POS_MIC.map(function(p){return '<option value="'+p[0]+'"'+(prefAcc().pos===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></div>'
