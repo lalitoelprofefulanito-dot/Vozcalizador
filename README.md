@@ -25,6 +25,11 @@ En la bienvenida (**🎤 Manejar la app con la voz**) o en **Más › Ajustes y 
 ## Texto en pantalla
 Los párrafos de las pantallas se justifican con división de palabras en español, los títulos y su párrafo de entrada se centran y los botones grandes ocupan todo el ancho; en computadora la columna de la app se amplía de 480 a 760 px para no dejar los costados vacíos. Solo cambia la presentación: ningún texto se modificó y la impresión queda igual.
 
+## Exportar (02/12/2026)
+En **Más › Exportar** se eligen el formato y **las columnas que salen** (casillas; siempre queda al menos una).
+- **Gratis:** Excel y CSV, siempre, con todas sus columnas o las que se elijan.
+- **Versión completa:** Word con fotos; **PDF con fotos** (la app arma una hoja con la foto de cada objeto y abre la ventana de impresión del navegador, donde se elige «Guardar como PDF»; no usa internet); y **Etiquetas con folio (Excel)**: una fila por etiqueta, con folio y nombre, sin celdas vacías, para imprimir en tiras o en una impresora de etiquetas. Se elige cuántas etiquetas de cada objeto o, si la colección tiene el campo «Cantidad», una por cada unidad (lo que no es número cuenta como 1; máximo 999 por objeto).
+
 ## Respaldos de ejemplo
 Diez colecciones completas para probar «Restaurar un respaldo» (Ajustes › Respaldo, o en la bienvenida). Cada una trae de 12 a 14 objetos con folio, 4 imágenes de muestra y 2 búsquedas en el historial. Restaurar reemplaza lo que haya en la app: descargue antes su propio respaldo si quiere conservarlo.
 
@@ -46,6 +51,7 @@ En el celular: toque el enlace y elija «Descargar» (si Chrome muestra el texto
 - `ejemplo.html`: la misma app con un botón para cargar ejemplos y simular la compra.
 - `ejemplos/`: los diez respaldos de ejemplo.
 - `herramientas/prueba_voz.py`: prueba automática del control por voz (Playwright + Chrome).
+- `herramientas/prueba_exportar.py`: prueba de Exportar en las dos copias (columnas, etiquetas con copias, PDF con fotos y candados), 26 revisiones.
 - `herramientas/prueba_instalar.py`: prueba de instalación de las dos versiones; `herramientas/icono_prueba.py` genera `icono-prueba-*.png`; `manifest-ejemplo.webmanifest` es el manifiesto de la versión de prueba.
 - `sw.js`, `manifest.webmanifest`, `icono-192.png`, `icono-512.png`: lo que permite instalarla y abrirla sin internet.
 
