@@ -1,5 +1,5 @@
 // Vozcalizador: guarda la app en el teléfono para que abra sin internet.
-const CACHE = 'vozcalizador-b6964ff47d';
+const CACHE = 'vozcalizador-266da2fe4c';
 const APP = ['./', 'index.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'ejemplo.html', 'manifest-ejemplo.webmanifest', 'icono-prueba-192.png', 'icono-prueba-512.png'];
 const FUENTES = 'vozcalizador-fuentes';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });

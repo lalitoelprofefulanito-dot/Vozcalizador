@@ -30,6 +30,24 @@ En **Más › Exportar** se eligen el formato y **las columnas que salen** (casi
 - **Gratis:** Excel y CSV, siempre, con todas sus columnas o las que se elijan.
 - **Versión completa:** Word con fotos; **PDF con fotos** (la app arma una hoja con la foto de cada objeto y abre la ventana de impresión del navegador, donde se elige «Guardar como PDF»; no usa internet); y **Etiquetas con folio (Excel)**: una fila por etiqueta, con folio y nombre, sin celdas vacías, para imprimir en tiras o en una impresora de etiquetas. Se elige cuántas etiquetas de cada objeto o, si la colección tiene el campo «Cantidad», una por cada unidad (lo que no es número cuenta como 1; máximo 999 por objeto).
 
+## Importar desde Excel (02/12/2026)
+**Más › Importar archivo** lee la primera hoja de un .xlsx (o un CSV con comas o punto y coma). La app empareja sola cada columna con un dato de la colección, también cuando el encabezado es parecido («Mueble» → «Mueble o armario», «Prenda» o «Producto» → Nombre); la persona lo puede cambiar antes de importar. Las fechas de Excel llegan como fecha (dd/mm/aaaa), las celdas combinadas se copian a todo su grupo, los decimales salen limpios y, si arriba de los encabezados hay un título, se salta con un aviso. Cada objeto recibe un folio nuevo.
+
+Archivos de prueba en `ejemplos/importar/` (se regeneran con `herramientas/generar_excel_importar.py`). Cada uno va con la colección de ejemplo del mismo tipo:
+- [01-despensa-fechas-y-cantidades.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/01-despensa-fechas-y-cantidades.xlsx) · Despensa: fechas de caducidad guardadas como fecha y cantidades numéricas.
+- [02-ropa-encabezados-distintos.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/02-ropa-encabezados-distintos.xlsx) · Ropa y calzado: encabezados con otras palabras («Prenda», «Mueble», «Dueño»).
+- [03-herramientas-varias-hojas.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/03-herramientas-varias-hojas.xlsx) · Herramientas de la casa: tres hojas: se lee la primera.
+- [04-botiquin-celdas-y-filas-vacias.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/04-botiquin-celdas-y-filas-vacias.xlsx) · Botiquín: filas y celdas vacías, una fila sin nombre y una columna sin título.
+- [05-documentos-textos-especiales.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/05-documentos-textos-especiales.xlsx) · Documentos de la casa: acentos, ñ, comillas, saltos de línea, emojis y textos largos.
+- [06-cables-formulas-y-numeros.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/06-cables-formulas-y-numeros.xlsx) · Cables, cargadores y aparatos: fórmulas, verdadero/falso, decimales y claves con ceros a la izquierda.
+- [07-mudanza-celdas-combinadas.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/07-mudanza-celdas-combinadas.xlsx) · Mudanza: celdas combinadas.
+- [08-almacen-1000-filas.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/08-almacen-1000-filas.xlsx) · Almacén de empaque: 1,000 filas con tres niveles de lugar.
+- [09-tiendita-precios-con-formato.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/09-tiendita-precios-con-formato.xlsx) · Mercancía de la tiendita: precios con formato de moneda y una columna que no existe en la colección.
+- [10-plantas-titulo-arriba.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/10-plantas-titulo-arriba.xlsx) · Plantas y semillas: un título arriba de los encabezados.
+- [11-error-solo-encabezados.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/11-error-solo-encabezados.xlsx) · cualquiera: solo encabezados: debe avisar.
+- [12-error-no-es-excel.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/12-error-no-es-excel.xlsx) · cualquiera: no es un Excel: debe avisar.
+- [13-error-excel-antiguo.xls](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/13-error-excel-antiguo.xls) · cualquiera: Excel antiguo (.xls): debe pedir .xlsx.
+
 ## Respaldos de ejemplo
 Diez colecciones completas para probar «Restaurar un respaldo» (Ajustes › Respaldo, o en la bienvenida). Cada una trae de 12 a 14 objetos con folio, 4 imágenes de muestra y 2 búsquedas en el historial. Restaurar reemplaza lo que haya en la app: descargue antes su propio respaldo si quiere conservarlo.
 
@@ -51,6 +69,7 @@ En el celular: toque el enlace y elija «Descargar» (si Chrome muestra el texto
 - `ejemplo.html`: la misma app con un botón para cargar ejemplos y simular la compra.
 - `ejemplos/`: los diez respaldos de ejemplo.
 - `herramientas/prueba_voz.py`: prueba automática del control por voz (Playwright + Chrome).
+- `herramientas/prueba_importar.py`: importa los 13 archivos de `ejemplos/importar/`, una ida y vuelta y un CSV con punto y coma en las dos copias (116 revisiones).
 - `herramientas/prueba_exportar.py`: prueba de Exportar en las dos copias (columnas, etiquetas con copias, PDF con fotos y candados), 26 revisiones.
 - `herramientas/prueba_instalar.py`: prueba de instalación de las dos versiones; `herramientas/icono_prueba.py` genera `icono-prueba-*.png`; `manifest-ejemplo.webmanifest` es el manifiesto de la versión de prueba.
 - `sw.js`, `manifest.webmanifest`, `icono-192.png`, `icono-512.png`: lo que permite instalarla y abrirla sin internet.
