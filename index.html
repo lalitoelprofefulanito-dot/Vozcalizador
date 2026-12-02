@@ -2913,30 +2913,42 @@ function leerXLSX(archivo){
     };
     var xml=function(t){return new DOMParser().parseFromString(t,'application/xml');};
     var hijos=function(nodo,nombre){return Array.prototype.filter.call(nodo.getElementsByTagName('*'),function(e){return e.localName===nombre;});};
-    return Promise.all([texto('xl/workbook.xml'),texto('xl/_rels/workbook.xml.rels'),texto('xl/sharedStrings.xml')]).then(function(r){
+    return Promise.all([texto('xl/workbook.xml'),texto('xl/_rels/workbook.xml.rels'),texto('xl/sharedStrings.xml'),texto('xl/styles.xml')]).then(function(r){
       var hoja=hijos(xml(r[0]),'sheet')[0], destino='xl/worksheets/sheet1.xml';
       if(hoja){var id=hoja.getAttribute('r:id')||hoja.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
         var rel=hijos(xml(r[1]),'Relationship').filter(function(x){return x.getAttribute('Id')===id;})[0];
         if(rel){var t=rel.getAttribute('Target');destino=t.charAt(0)==='/'?t.slice(1):'xl/'+t.replace(/^\.\//,'');}}
       var compartidos=r[2]?hijos(xml(r[2]),'si').map(function(si){return hijos(si,'t').map(function(t){return t.textContent;}).join('');}):[];
+      // Formatos de fecha: en Excel una fecha es un número de días con un formato de fecha (14–22, 45–47 o uno propio con d, m, a o y).
+      var esFecha=[], propios={};
+      if(r[3]){var st=xml(r[3]); hijos(st,'numFmt').forEach(function(n){propios[n.getAttribute('numFmtId')]=n.getAttribute('formatCode')||'';});
+        var xfs=hijos(st,'cellXfs')[0]; if(xfs) esFecha=hijos(xfs,'xf').map(function(x){var n=+x.getAttribute('numFmtId'), f=propios[n];
+          return (n>=14&&n<=22)||(n>=45&&n<=47)||(f!==undefined&&/[dmy]/i.test(f.replace(/"[^"]*"|\[[^\]]*\]|\\./g,'')));});}
+      var fecha=function(n){var d=new Date(Math.round((n-25569)*86400000)), dd=function(x){return ('0'+x).slice(-2);};
+        return dd(d.getUTCDate())+'/'+dd(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()+(n%1?' '+dd(d.getUTCHours())+':'+dd(d.getUTCMinutes()):'');};
+      var colDe=function(ref){var col=0;ref.replace(/[A-Z]+/,function(l){for(var q=0;q<l.length;q++)col=col*26+l.charCodeAt(q)-64;});return col-1;};
       return texto(destino).then(function(t){
-        var filas=[];
-        hijos(xml(t),'row').forEach(function(row){
-          var fila=[];
+        var doc=xml(t), filas={};
+        hijos(doc,'row').forEach(function(row,ri){
+          var fila=[], nf=+row.getAttribute('r')||ri+1;
           hijos(row,'c').forEach(function(cel,j){
-            var ref=cel.getAttribute('r'), col=j;
-            if(ref){col=0;ref.replace(/[A-Z]+/,function(l){for(var q=0;q<l.length;q++)col=col*26+l.charCodeAt(q)-64;});col--;}
+            var ref=cel.getAttribute('r'), col=ref?colDe(ref):j;
             var tipo=cel.getAttribute('t'), vv=hijos(cel,'v')[0], val='';
             if(tipo==='s') val=vv?compartidos[+vv.textContent]||'':'';
             else if(tipo==='inlineStr') val=hijos(cel,'t').map(function(x){return x.textContent;}).join('');
             else if(tipo==='b') val=vv&&vv.textContent==='1'?'Sí':'No';
+            else if(vv&&(!tipo||tipo==='n')&&vv.textContent!==''&&isFinite(vv.textContent)) val=esFecha[+cel.getAttribute('s')||0]?fecha(+vv.textContent):String(+(+vv.textContent).toPrecision(15));  // sin 0.30000000000000004
             else val=vv?vv.textContent:'';
             while(fila.length<col) fila.push('');
             fila[col]=String(val).trim();
           });
-          if(fila.join('').length) filas.push(fila);
+          filas[nf]=fila;
         });
-        return filas;
+        // Celdas combinadas: el valor está solo en la primera; se copia a todas las del grupo, como se ve en la hoja.
+        hijos(doc,'mergeCell').forEach(function(m){var p=(m.getAttribute('ref')||'').split(':'); if(p.length<2) return;
+          var f1=+p[0].replace(/\D/g,''), f2=+p[1].replace(/\D/g,''), c1=colDe(p[0]), c2=colDe(p[1]), v=(filas[f1]||[])[c1]||'';
+          for(var f=f1;f<=f2;f++) for(var c=c1;c<=c2;c++){if(!filas[f]) filas[f]=[]; while(filas[f].length<c) filas[f].push(''); if(!filas[f][c]) filas[f][c]=v;}});
+        return Object.keys(filas).map(Number).sort(function(a,b){return a-b;}).map(function(n){return filas[n];}).filter(function(f){return f.join('').length;});
       });
     });
   });
@@ -2949,8 +2961,21 @@ function vImportar(){
   var emparejar=function(filas){
     if(filas.length<2) return aviso('Se necesita la fila de títulos y al menos una fila de datos.','pago');
     var destinos=['(no importar)','Nombre'].concat(c.campos).concat(c.niveles.map(function(n){return 'Lugar: '+n;})).concat((c.clasif||[]).map(function(n){return 'Qué es: '+n;}));
-    var adivina=function(t){var k=palabras(t).join(' ');var d=destinos.filter(function(x){return palabras(x.replace(/^(Lugar|Qué es): /,'')).join(' ')===k;})[0];return d||(k.indexOf('titulo')>=0||k.indexOf('nombre')>=0?'Nombre':'(no importar)');};
-    $('mapa').innerHTML='<div class="grupo">Empareje cada columna ('+(filas.length-1)+' filas)</div>'+filas[0].map(function(t,i){var g=adivina(t);return '<div class="campo"><label for="m'+i+'">'+esc(t||('Columna '+(i+1)))+'</label><select id="m'+i+'">'+destinos.map(function(d){return '<option '+(d===g?'selected':'')+'>'+esc(d)+'</option>';}).join('')+'</select></div>';}).join('')+'<p class="aviso">Cada objeto importado recibe un folio nuevo de esta colección.</p><button class="boton grande" id="hacerImp">Importar '+(filas.length-1)+' objetos</button>';
+    // Si arriba hay un título u otra fila con una sola celda, los encabezados son la primera fila con dos o más datos.
+    var ini=0, cuenta=function(f){return f.filter(function(v){return v;}).length;};
+    while(ini<filas.length-2&&cuenta(filas[ini])<2&&cuenta(filas[ini+1])>=2) ini++;
+    var saltadas=filas.slice(0,ini).map(function(f){return f.filter(Boolean).join(' ');}); filas=filas.slice(ini);
+    if(filas.length<2) return aviso('Se necesita la fila de títulos y al menos una fila de datos.','pago');
+    // Emparejar encabezados: primero los idénticos; después los parecidos («Mueble» con «Mueble o armario», «Prenda» con Nombre). Cada destino se usa una vez.
+    var NOMBRES=['nombre','titulo','producto','articulo','objeto','descripcion','prenda','material','cosa','pieza','herramienta','documento','planta'];
+    var sin=function(x){return palabras(x.replace(/^(Lugar|Qué es): /,''));}, usados={}, guia=filas[0].map(function(){return '';});
+    var toma=function(i,d){if(d&&!usados[d]){usados[d]=1;guia[i]=d;}};
+    filas[0].forEach(function(t,i){var k=palabras(t).join(' '); toma(i,destinos.filter(function(x){return x!=='(no importar)'&&sin(x).join(' ')===k;})[0]);});
+    filas[0].forEach(function(t,i){if(guia[i]) return; var w=palabras(t).filter(function(p){return p.length>2;}); if(!w.length) return;
+      if(w.some(function(p){return NOMBRES.indexOf(p)>=0;})&&!usados.Nombre) return toma(i,'Nombre');
+      toma(i,destinos.filter(function(x){if(x==='(no importar)'||usados[x]) return false; var s=sin(x); return w.every(function(p){return s.indexOf(p)>=0;});})[0]);});
+    var adivina=function(t,i){return guia[i]||'(no importar)';};
+    $('mapa').innerHTML=(saltadas.length?'<p class="aviso">Se saltó lo que estaba arriba de los encabezados: «'+esc(saltadas.join(' · '))+'».</p>':'')+'<div class="grupo">Empareje cada columna ('+(filas.length-1)+' filas)</div>'+filas[0].map(function(t,i){var g=adivina(t,i);return '<div class="campo"><label for="m'+i+'">'+esc(t||('Columna '+(i+1)))+'</label><select id="m'+i+'">'+destinos.map(function(d){return '<option '+(d===g?'selected':'')+'>'+esc(d)+'</option>';}).join('')+'</select></div>';}).join('')+'<p class="aviso">Cada objeto importado recibe un folio nuevo de esta colección.</p><button class="boton grande" id="hacerImp">Importar '+(filas.length-1)+' objetos</button>';
     $('hacerImp').onclick=function(){
       var m=filas[0].map(function(_,i){return $('m'+i).value;}); if(m.indexOf('Nombre')<0) return aviso('Elija qué columna es el Nombre.','pago');
       var n=0, t=Date.now(); filas.slice(1).forEach(function(f,k){var o={id:uid(),alta:t+k,nombre:'',campos:{},lugar:c.niveles.map(function(){return '';}),clasif:{},fotos:[]}; m.forEach(function(d,i){var v=f[i]||''; if(d==='Nombre')o.nombre=v; else if(d.indexOf('Lugar: ')===0)o.lugar[c.niveles.indexOf(d.slice(7))]=v; else if(d.indexOf('Qué es: ')===0){if(v)o.clasif[d.slice(8)]=v;} else if(d!=='(no importar)')o.campos[d]=v;}); if(o.nombre){c.objetos.push(o);n++;}});
