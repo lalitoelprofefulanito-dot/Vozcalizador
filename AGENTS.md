@@ -24,7 +24,7 @@ R6. Letra grande y legible, sin colores pastel ni gris claro.
 ## Nunca
 - Cambiar una sola copia de la app.
 - Modificar pruebas sin la marca `[pruebas-aprobadas]`.
-- Cambios de más de 400 líneas en un solo paso.
+- Cambios de más de 400 líneas en un solo paso. Excepción: Eduardo puede aprobar un cambio grande (p. ej. una actualización del motor de voz) con la marca `[cambio-grande-aprobado]` en el título al integrarlo; la IA nunca escribe esa marca.
 
 ## Trabajo con varias IA
 Leer esta ficha y `TRASPASO.md` antes de empezar; actualizar `TRASPASO.md` al terminar.
