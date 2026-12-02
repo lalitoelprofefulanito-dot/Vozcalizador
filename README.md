@@ -2,6 +2,13 @@
 
 App web para registrar, explorar y ubicar por voz los objetos de cualquier colección: ropa, despensa, herramientas, archivos, materiales.
 
+**Para quién:** personas adultas que organizan la casa, un negocio, una oficina o un plantel. No pide nombre ni correo; todo se guarda en el aparato.
+
+## Gratis y versión completa (30/11/2026)
+Vozcalizador es gratis y tiene una **versión completa de pago único: 79 pesos, sin suscripción** (producto de Google Play `vozcalizador_completa`). Se eligió pago único porque es una herramienta: no depende de contenido nuevo cada mes. La tabla completa de lo que abre está en **Más › Ajustes y plan**. Exportar a Excel, el respaldo, borrar y el control por voz siempre son gratis: los datos nunca se bloquean.
+
+Hoy la compra es una **vista previa**: «Simular compra» abre la versión completa en el aparato sin cobrar. El cobro real se conecta con la facturación de Google Play cuando la app esté en la tienda; la compra quedará ligada a la cuenta de Google y se recuperará al cambiar de teléfono.
+
 - **App:** https://lalitoelprofefulanito-dot.github.io/Vozcalizador/
 - **Versión con ejemplos** (para probar todas las funciones): https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplo.html
 
@@ -11,9 +18,9 @@ App web para registrar, explorar y ubicar por voz los objetos de cualquier colec
 3. La primera vez que toque 🎙, Chrome pide permiso para el micrófono: elija **Permitir**. El reconocimiento de voz del navegador necesita internet.
 
 ## Manejar la app con la voz
-Las órdenes están escritas en **📋 Ver todas las órdenes de voz** (en la bienvenida y en Más › Ajustes y plan) y en el botón «📋 Qué decir» de la franja del micrófono. Para moverse basta hablar natural: «baja la pantalla», «bájale tantito», «más abajo», «sube», «hasta arriba», «regresa». (Motor Voz Accesible 2.3.)
+Las órdenes están escritas en **📋 Ver todas las órdenes de voz** (en la bienvenida y en Más › Ajustes y plan) y en el botón «📋 Qué decir» de la franja del micrófono. Para moverse basta hablar natural: «baja la pantalla», «bájale tantito», «más abajo», «sube», «hasta arriba», «regresa». (Motor común Voz Accesible 2.5, el mismo de Organizatones, NoteKiebres, EVAU, Tandas de acomodo y El cajero; la ayuda se titula «Órdenes de voz de Vozcalizador» y solo muestra ejemplos de esta app.) Desde la 2.5 (30/11/2026): no obedece negaciones («no borres…»), explica en vez de ejecutar las preguntas «¿cómo puedo…?», y «háblame» lee los avisos en voz alta.
 
-En la bienvenida (**🎤 Manejar la app con la voz**) o en **Más › Ajustes y plan › Accesibilidad** se enciende el control de toda la app por voz: «abre ubicar», «toca el micrófono» (y al terminar de dictar, «terminar dictado»), «toca identificar», «toca escuchar», «escribe Martillo en nombre», «elige … en …», «baja la pantalla», «regresa», «ayuda». Sirve para no tocar la pantalla o para teléfonos con la pantalla dañada: se elige **dónde va el micrófono** («pon el micrófono arriba a la izquierda») y si es **grande**. Lo que borra pide «sí, confirmar». Es gratis en las dos versiones y se recuerda en el teléfono (no viaja en el respaldo). Con el micrófono encendido, la barra «Te escucho» es una franja abajo (o arriba) con el micrófono dentro, y la app se acorta lo que mide: las pestañas y los diálogos quedan a la vista. Usa el motor Voz Accesible 2.2; las pruebas automáticas están en `herramientas/prueba_voz.py` y `herramientas/auditoria_visual.py`.
+En la bienvenida (**🎤 Manejar la app con la voz**) o en **Más › Ajustes y plan › Accesibilidad** se enciende el control de toda la app por voz: «abre ubicar», «toca el micrófono» (y al terminar de dictar, «terminar dictado»), «toca identificar», «toca escuchar», «escribe Martillo en nombre», «elige … en …», «baja la pantalla», «regresa», «ayuda». Sirve para no tocar la pantalla o para teléfonos con la pantalla dañada: se elige **dónde va el micrófono** («pon el micrófono arriba a la izquierda») y si es **grande**. Lo que borra pide «sí, confirmar». Es gratis en las dos versiones y se recuerda en el teléfono (no viaja en el respaldo). Con el micrófono encendido, la barra «Te escucho» es una franja abajo (o arriba) con el micrófono dentro, y la app se acorta lo que mide: las pestañas y los diálogos quedan a la vista. Usa el motor común Voz Accesible 2.5 (entre las marcas `/*VOZ-ACCESIBLE-INICIO*/` y `/*VOZ-ACCESIBLE-FIN*/`; se actualiza con `voz-accesible/sincronizar.py` del repositorio Organizatones_para_Preguntones); las pruebas automáticas están en `herramientas/prueba_voz.py` y `herramientas/auditoria_visual.py`.
 
 ## Texto en pantalla
 Los párrafos de las pantallas se justifican con división de palabras en español, los títulos y su párrafo de entrada se centran y los botones grandes ocupan todo el ancho; en computadora la columna de la app se amplía de 480 a 760 px para no dejar los costados vacíos. Solo cambia la presentación: ningún texto se modificó y la impresión queda igual.

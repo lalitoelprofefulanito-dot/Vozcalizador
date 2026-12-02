@@ -1,5 +1,5 @@
 # Vozcalizador · Acomoda y encuentra por voz — ficha para cualquier IA
-> BORRADOR preparado por Claude el 01/12/2026. Eduardo debe corregirlo y aprobarlo.
+> Ficha oficial, aprobada por Eduardo el 01/12/2026. Solo Eduardo autoriza cambiar sus reglas.
 
 Propósito: registrar, explorar y ubicar por voz los objetos de cualquier colección (ropa, despensa, herramientas, archivos, materiales).
 Público: cualquier persona; se planea publicar en Google Play con versión gratuita y de pago (membresía).
