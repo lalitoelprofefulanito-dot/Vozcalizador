@@ -33,6 +33,8 @@ En **Más › Exportar** se eligen el formato y **las columnas que salen** (casi
 ## Importar desde Excel (02/12/2026)
 **Más › Importar archivo** lee la primera hoja de un .xlsx (o un CSV con comas o punto y coma). La app empareja sola cada columna con un dato de la colección, también cuando el encabezado es parecido («Mueble» → «Mueble o armario», «Prenda» o «Producto» → Nombre); la persona lo puede cambiar antes de importar. Las fechas de Excel llegan como fecha (dd/mm/aaaa), las celdas combinadas se copian a todo su grupo, los decimales salen limpios y, si arriba de los encabezados hay un título, se salta con un aviso. Cada objeto recibe un folio nuevo.
 
+**Repetidos (02/12/2026):** antes de importar, la app compara cada fila con los objetos que ya están en la colección, solo en las columnas que trae el archivo y sin distinguir mayúsculas, acentos ni espacios de sobra. Si encuentra iguales, muestra cuántos y cuáles, y deja elegir: **Importar solo los nuevos**, **Importar todos de todos modos** o **No importar**. Se cuentan por pares: si la colección tiene 2 iguales y el archivo 3, solo 1 es nuevo. Dos filas iguales dentro del mismo archivo no se toman como repetidas (pueden ser dos piezas iguales). Un objeto con otro lugar u otro dato ya es distinto.
+
 Archivos de prueba en `ejemplos/importar/` (se regeneran con `herramientas/generar_excel_importar.py`). Cada uno va con la colección de ejemplo del mismo tipo:
 - [01-despensa-fechas-y-cantidades.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/01-despensa-fechas-y-cantidades.xlsx) · Despensa: fechas de caducidad guardadas como fecha y cantidades numéricas.
 - [02-ropa-encabezados-distintos.xlsx](https://lalitoelprofefulanito-dot.github.io/Vozcalizador/ejemplos/importar/02-ropa-encabezados-distintos.xlsx) · Ropa y calzado: encabezados con otras palabras («Prenda», «Mueble», «Dueño»).
@@ -69,7 +71,7 @@ En el celular: toque el enlace y elija «Descargar» (si Chrome muestra el texto
 - `ejemplo.html`: la misma app con un botón para cargar ejemplos y simular la compra.
 - `ejemplos/`: los diez respaldos de ejemplo.
 - `herramientas/prueba_voz.py`: prueba automática del control por voz (Playwright + Chrome).
-- `herramientas/prueba_importar.py`: importa los 13 archivos de `ejemplos/importar/`, una ida y vuelta y un CSV con punto y coma en las dos copias (116 revisiones).
+- `herramientas/prueba_importar.py`: importa los 13 archivos de `ejemplos/importar/`, una ida y vuelta, los repetidos y un CSV con punto y coma en las dos copias (132 revisiones).
 - `herramientas/prueba_exportar.py`: prueba de Exportar en las dos copias (columnas, etiquetas con copias, PDF con fotos y candados), 26 revisiones.
 - `herramientas/prueba_instalar.py`: prueba de instalación de las dos versiones; `herramientas/icono_prueba.py` genera `icono-prueba-*.png`; `manifest-ejemplo.webmanifest` es el manifiesto de la versión de prueba.
 - `sw.js`, `manifest.webmanifest`, `icono-192.png`, `icono-512.png`: lo que permite instalarla y abrirla sin internet.
