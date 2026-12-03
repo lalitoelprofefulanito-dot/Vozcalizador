@@ -60,7 +60,7 @@ jobs:
           fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with: { python-version: "3.12" }
-      - name: Pruebas propias (voz 19, instalación 18, exportar 26, importar 116)
+      - name: Pruebas propias (voz 19, instalación 18, exportar 26, importar 132)
         run: |
           pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
@@ -69,4 +69,4 @@ jobs:
           CHROME=$(command -v google-chrome || command -v google-chrome-stable) python3 herramientas/prueba_exportar.py | tee salida_exportar.txt
           grep -q 'RESULTADO 26 de 26' salida_exportar.txt
           CHROME=$(command -v google-chrome || command -v google-chrome-stable) python3 herramientas/prueba_importar.py | tee salida_importar.txt
-          grep -q 'RESULTADO 116 de 116' salida_importar.txt
+          grep -q 'RESULTADO 132 de 132' salida_importar.txt

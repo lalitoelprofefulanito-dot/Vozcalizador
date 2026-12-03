@@ -3096,8 +3096,24 @@ function vImportar(){
     $('mapa').innerHTML=(saltadas.length?'<p class="aviso">Se saltó lo que estaba arriba de los encabezados: «'+esc(saltadas.join(' · '))+'».</p>':'')+'<div class="grupo">Empareje cada columna ('+(filas.length-1)+' filas)</div>'+filas[0].map(function(t,i){var g=adivina(t,i);return '<div class="campo"><label for="m'+i+'">'+esc(t||('Columna '+(i+1)))+'</label><select id="m'+i+'">'+destinos.map(function(d){return '<option '+(d===g?'selected':'')+'>'+esc(d)+'</option>';}).join('')+'</select></div>';}).join('')+'<p class="aviso">Cada objeto importado recibe un folio nuevo de esta colección.</p><button class="boton grande" id="hacerImp">Importar '+(filas.length-1)+' objetos</button>';
     $('hacerImp').onclick=function(){
       var m=filas[0].map(function(_,i){return $('m'+i).value;}); if(m.indexOf('Nombre')<0) return aviso('Elija qué columna es el Nombre.','pago');
-      var n=0, t=Date.now(); filas.slice(1).forEach(function(f,k){var o={id:uid(),alta:t+k,nombre:'',campos:{},lugar:c.niveles.map(function(){return '';}),clasif:{},fotos:[]}; m.forEach(function(d,i){var v=f[i]||''; if(d==='Nombre')o.nombre=v; else if(d.indexOf('Lugar: ')===0)o.lugar[c.niveles.indexOf(d.slice(7))]=v; else if(d.indexOf('Qué es: ')===0){if(v)o.clasif[d.slice(8)]=v;} else if(d!=='(no importar)')o.campos[d]=v;}); if(o.nombre){c.objetos.push(o);n++;}});
-      guardar(); aviso('Se importaron '+n+' objetos.','bien'); $('mapa').innerHTML='';
+      var t=Date.now(), nuevos=[];
+      filas.slice(1).forEach(function(f,k){var o={id:uid(),alta:t+k,nombre:'',campos:{},lugar:c.niveles.map(function(){return '';}),clasif:{},fotos:[]}; m.forEach(function(d,i){var v=f[i]||''; if(d==='Nombre')o.nombre=v; else if(d.indexOf('Lugar: ')===0)o.lugar[c.niveles.indexOf(d.slice(7))]=v; else if(d.indexOf('Qué es: ')===0){if(v)o.clasif[d.slice(8)]=v;} else if(d!=='(no importar)')o.campos[d]=v;}); if(o.nombre) nuevos.push(o);});
+      // Repetido = ya hay en la colección un objeto con el mismo nombre y los mismos valores en todas las columnas que se importan
+      // (sin distinguir mayúsculas, acentos ni espacios). Se cuentan por pares: si la colección tiene 2 iguales y el archivo 3, solo 1 es nuevo.
+      var clave=function(o){return m.filter(function(d){return d!=='(no importar)';}).map(function(d){var v=d==='Nombre'?o.nombre:d.indexOf('Lugar: ')===0?o.lugar[c.niveles.indexOf(d.slice(7))]:d.indexOf('Qué es: ')===0?(o.clasif||{})[d.slice(8)]:(o.campos||{})[d];return palabras(String(v||'')).join(' ');}).join('|');};
+      var hay={}; c.objetos.forEach(function(o){var k=clave(o); hay[k]=(hay[k]||0)+1;});
+      var repetidos=nuevos.filter(function(o){var k=clave(o); if(hay[k]){hay[k]--; o.repetido=true; return true;} return false;});
+      var meter=function(lista){lista.forEach(function(o){delete o.repetido; c.objetos.push(o);}); guardar(); $('mapa').innerHTML='';
+        aviso('Se importaron '+lista.length+' objetos.'+(repetidos.length&&lista.length<nuevos.length?' Se omitieron '+repetidos.length+' que ya estaban.':''),'bien');};
+      if(!repetidos.length) return meter(nuevos);
+      var solos=nuevos.filter(function(o){return !o.repetido;}), muestra=repetidos.slice(0,5).map(function(o){return '<li>'+esc(o.nombre)+'</li>';}).join('')+(repetidos.length>5?'<li>y '+(repetidos.length-5)+' más</li>':'');
+      $('capa').innerHTML='<div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="tRep"><div class="hoja"><h2 id="tRep">'+(solos.length?repetidos.length+' de '+nuevos.length+' objetos ya están en la colección':'Todos estos objetos ya están en la colección')+'</h2>'
+        +'<p>En las columnas que trae este archivo tienen lo mismo que objetos que ya existen (nombre, lugar y datos). Si se importan otra vez, quedarán repetidos con otro folio.</p><ul>'+muestra+'</ul>'
+        +'<div style="display:flex;flex-direction:column;gap:8px">'+(solos.length?'<button class="boton" id="impNuevos">Importar solo los nuevos ('+solos.length+')</button>':'')
+        +'<button class="boton sec" id="impTodos">Importar todos de todos modos ('+nuevos.length+')</button><button class="boton sec" id="impNo">No importar</button></div></div></div>';
+      if(solos.length) $('impNuevos').onclick=function(){$('capa').innerHTML=''; meter(solos);};
+      $('impTodos').onclick=function(){$('capa').innerHTML=''; repetidos.length=0; meter(nuevos);};
+      $('impNo').onclick=function(){$('capa').innerHTML=''; aviso('No se importó nada.','pago');};
     };
   };
   $('arch').onchange=function(ev){

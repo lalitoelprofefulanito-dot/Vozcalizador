@@ -101,6 +101,43 @@ async def main():
                 await pg.click('#hacerImp'); await pg.wait_for_timeout(500); despues = await tabla_exportar(pg)
                 chk(f'{pagina} · ida y vuelta: queda igual que antes de exportar', despues == antes, str([a for a, z in zip(antes, despues) if a != z][:2]))
                 await ctx.close()
+                # Repetidos: importar dos veces el mismo archivo avisa y deja elegir.
+                ctx, pg, errs = await abrir(b, pagina, '03-herramientas')
+                async def importa(ruta):
+                    await a_importar(pg); await pg.set_input_files('#arch', str(ruta)); await pg.wait_for_timeout(800); await pg.click('#hacerImp'); await pg.wait_for_timeout(400)
+                async def cuantos(): return len(await tabla_exportar(pg)) - 1
+                await importa(IMP / '03-herramientas-varias-hojas.xlsx')
+                chk(f'{pagina} · repetidos: la primera vez entra sin preguntar', await pg.locator('#tRep').count() == 0 and await cuantos() == 10)
+                await importa(IMP / '03-herramientas-varias-hojas.xlsx')
+                tit = await pg.inner_text('#tRep') if await pg.locator('#tRep').count() else ''
+                chk(f'{pagina} · repetidos: el mismo archivo otra vez avisa que todos ya están', 'Todos estos objetos ya están' in tit and await pg.locator('#impNuevos').count() == 0, tit)
+                await pg.click('#impNo'); await pg.wait_for_timeout(200)
+                chk(f'{pagina} · repetidos: «No importar» deja la colección igual', 'No se importó nada' in await pg.inner_text('#avisoGlobal') and await cuantos() == 10)
+                # Mismo contenido con mayúsculas, acentos y espacios distintos, un objeto con otro cajón y dos nuevos.
+                csv = pathlib.Path(tempfile.mkdtemp()) / 'herramientas.csv'
+                csv.write_text('Nombre,Mueble o armario,Cajón,Categoría,Estado,Medidas,Notas\n'
+                               '  MARTILLO DE UÑA ,caja de herramientas,1,golpe,bueno,16 OZ,\n'
+                               'FLEXOMETRO,Cajon de la cocina,1,Medicion,bueno,5 m,\n'
+                               'Desarmador de cruz,Caja de herramientas,3,Desarmadores,Bueno,#2,\n'
+                               'Serrucho,Repisa del patio,1,Corte,Bueno,,\nLijas,Cajón de la cocina,2,Abrasivos,Bueno,,\n', encoding='utf-8')
+                await importa(csv)
+                tit = await pg.inner_text('#tRep') if await pg.locator('#tRep').count() else ''
+                chk(f'{pagina} · repetidos: cuenta 2 de 5 (sin distinguir mayúsculas, acentos ni espacios; otro cajón ya es otro objeto)', '2 de 5 objetos ya están' in tit and 'Martillo' in (await pg.inner_text('#capa')).title(), tit)
+                await pg.click('#impNuevos'); await pg.wait_for_timeout(300)
+                av = await pg.inner_text('#avisoGlobal')
+                chk(f'{pagina} · repetidos: «solo los nuevos» importa 3 y dice cuántos omitió', 'Se importaron 3 objetos' in av and 'Se omitieron 2' in av and await cuantos() == 13, av)
+                await importa(IMP / '03-herramientas-varias-hojas.xlsx'); await pg.click('#impTodos'); await pg.wait_for_timeout(300)
+                chk(f'{pagina} · repetidos: «Importar todos de todos modos» los vuelve a meter', 'Se importaron 10 objetos.' in await pg.inner_text('#avisoGlobal') and await cuantos() == 23)
+                t = await tabla_exportar(pg); fol = [f[0] for f in t[1:]]
+                chk(f'{pagina} · repetidos: los que se meten de nuevo reciben folio propio', len(set(fol)) == len(fol))
+                # Dos filas iguales dentro del mismo archivo, en una colección vacía, no son repetidos (pueden ser dos piezas iguales).
+                await pg.click('[data-p=mas]'); await pg.wait_for_timeout(200); await pg.click('#cuerpo [data-p=ajustes]'); await pg.wait_for_timeout(300)
+                await pg.set_input_files('#archivoResp', vacia('03-herramientas')); await pg.wait_for_timeout(400)
+                if await pg.locator('#sC').count(): await pg.click('#sC'); await pg.wait_for_timeout(700)
+                dos = pathlib.Path(tempfile.mkdtemp()) / 'dos.csv'; dos.write_text('Nombre,Cajón\nPinza,1\nPinza,1\n', encoding='utf-8')
+                await importa(dos)
+                chk(f'{pagina} · repetidos: dos filas iguales del mismo archivo entran las dos', await pg.locator('#tRep').count() == 0 and await cuantos() == 2 and not errs, str(errs[:1]))
+                await ctx.close()
                 # CSV como lo guarda Excel en español: punto y coma, BOM y comillas.
                 csv = pathlib.Path(tempfile.mkdtemp()) / 'despensa.csv'
                 csv.write_text('﻿Nombre;Mueble o armario;Repisa;Categoría;Caducidad;Cantidad\r\n"Frijol; bayo";Alacena;1;Granos;01/2027;2\r\nCafé;Alacena;2;"Bebidas ""calientes""";;1\r\n', encoding='utf-8')
