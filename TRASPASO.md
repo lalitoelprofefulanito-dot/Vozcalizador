@@ -1,6 +1,7 @@
 # TRASPASO · en qué se quedó el trabajo (máximo 40 líneas)
 > Lo actualiza la IA al terminar cada sesión. La siguiente IA lo lee junto con AGENTS.md antes de empezar.
 
+- 05/12/2026 · Claude: motor de voz Voz Accesible 2.5.1 → 2.5.2 en las dos copias (index.html y ejemplo.html) con voz-accesible/sincronizar.py de Organizatones («scroll up» sube; «avanza la pantalla», «siguiente pantalla», «hasta el inicio» desplazan); caché de sw.js renovada. Pruebas: prueba_voz 19/19 · apps.py 45/45 · trampas 69/69.
 - Fecha y quién trabajó: 02/12/2026 · Claude
 - Qué se pidió: (1) revisar pendientes, mejoras y precios; (2) archivos de Excel para importar y probarlos todos; (3) corregir los repetidos al importar dos veces.
 - Qué se cambió: Exportar ahora deja elegir columnas y suma PDF con fotos y Etiquetas con folio (Excel, con copias fijas o por «Cantidad»). Cambio igual en index.html y ejemplo.html; caché de sw.js renovada. Prueba nueva: herramientas/prueba_exportar.py (26/26).
